@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendyol Returns Hub — Stores Management</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="brand">
+        <span class="brand-dot"></span>
+        <span>Trendyol Returns Hub</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="stores.html" class="nav-link active">Stores</a>
+        <a href="returns.html" class="nav-link">Returns</a>
+        <a href="notifications.html" class="nav-link">
+          Alerts <span id="navAlertBadge" class="badge-count">0</span>
+        </a>
+        <a href="users.html" class="nav-link admin-only">Users</a>
+        <a href="mock-trendyol.html" class="nav-link">Mock Trendyol</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="sync-status-pill" id="syncStatusPill">
+        <span class="status-dot idle"></span>
+        <span id="autoSyncCountdown">Auto-sync: 15:00</span>
+      </div>
+      <button type="button" id="btnSyncNow" class="btn btn-primary">Sync Now</button>
+      <div class="user-chip">
+        <span id="currentUserName">Loading...</span>
+        <span id="currentUserRole" class="role-pill">ROLE</span>
+      </div>
+      <button type="button" id="btnLogout" class="btn btn-ghost">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Trendyol Accounts (Up to 50 Stores)</h1>
+        <p class="subtitle">
+          Add, edit, or remove Trendyol seller accounts, configure connection mode, and monitor sync health.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnOpenAddStore" class="btn btn-primary admin-only">+ Add Trendyol Store</button>
+        <button type="button" id="btnSeedDemoStores" class="btn btn-secondary admin-only">+ Add Sample Stores</button>
+      </div>
+    </section>
+
+    <!-- Auto-Sync Interval Control (Admin) -->
+    <section class="card compact-card admin-only">
+      <form id="syncSettingsForm" class="inline-form">
+        <div class="form-group">
+          <label for="syncIntervalMinutes">Auto-Sync Interval (Minutes)</label>
+          <input type="number" id="syncIntervalMinutes" min="1" max="1440" value="15" required />
+        </div>
+        <button type="submit" class="btn btn-secondary">Save Interval</button>
+        <span id="syncSettingsFeedback" class="helper-text"></span>
+      </form>
+    </section>
+
+    <!-- Store Form Modal / Drawer Card -->
+    <section id="storeFormSection" class="card hidden admin-only">
+      <div class="card-header">
+        <h2 id="storeFormTitle">Add Trendyol Store</h2>
+        <button type="button" id="btnCancelStoreForm" class="btn btn-ghost">Cancel</button>
+      </div>
+
+      <form id="storeForm" class="form-grid">
+        <input type="hidden" id="storeDocId" />
+
+        <div class="form-group">
+          <label for="storeName">Store Name</label>
+          <input type="text" id="storeName" placeholder="Active Online — Istanbul Main" required />
+        </div>
+
+        <div class="form-group">
+          <label for="sellerId">Trendyol Seller ID (Supplier ID)</label>
+          <input type="text" id="sellerId" placeholder="100001" required />
+        </div>
+
+        <div class="form-group">
+          <label for="connectionMode">Connection Mode</label>
+          <select id="connectionMode">
+            <option value="MOCK">MOCK (Built-in Simulator)</option>
+            <option value="LIVE">LIVE (Trendyol API via Serverless Function)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="storeActive">Account Status</label>
+          <select id="storeActive">
+            <option value="true">Active</option>
+            <option value="false">Paused</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="apiKeyInput">Trendyol API Key (Optional for MOCK)</label>
+          <input type="password" id="apiKeyInput" placeholder="Leave blank to keep existing key" autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <label for="apiSecretInput">Trendyol API Secret (Optional for MOCK)</label>
+          <input type="password" id="apiSecretInput" placeholder="Leave blank to keep existing secret" autocomplete="off" />
+        </div>
+
+        <div class="form-actions full-span">
+          <button type="submit" class="btn btn-primary">Save Store</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Stores Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Connected Stores (<span id="storesCountLabel">0</span> / 50)</h2>
+        <input type="search" id="storeSearchInput" class="search-input" placeholder="Search by store name or Seller ID..." />
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Store Name</th>
+              <th>Seller ID</th>
+              <th>Mode</th>
+              <th>API Key</th>
+              <th>Connection</th>
+              <th>Last Sync</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="storesTableBody">
+            <tr>
+              <td colspan="7" class="empty-state">No Trendyol stores added yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/auth-guard.js"></script>
+  <script type="module" src="js/stores.js"></script>
+</body>
+</html>

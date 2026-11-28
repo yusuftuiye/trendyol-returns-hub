@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendyol Returns & Claims — Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="brand">
+        <span class="brand-dot"></span>
+        <span>Trendyol Returns Hub</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link active">Dashboard</a>
+        <a href="stores.html" class="nav-link">Stores</a>
+        <a href="returns.html" class="nav-link">Returns</a>
+        <a href="notifications.html" class="nav-link">
+          Alerts <span id="navAlertBadge" class="badge-count">0</span>
+        </a>
+        <a href="users.html" class="nav-link admin-only">Users</a>
+        <a href="mock-trendyol.html" class="nav-link">Mock Trendyol</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="sync-status-pill" id="syncStatusPill">
+        <span class="status-dot idle"></span>
+        <span id="autoSyncCountdown">Auto-sync: 15:00</span>
+      </div>
+      <button type="button" id="btnSyncNow" class="btn btn-primary">Sync Now</button>
+      <div class="user-chip">
+        <span id="currentUserName">Loading...</span>
+        <span id="currentUserRole" class="role-pill">ROLE</span>
+      </div>
+      <button type="button" id="btnLogout" class="btn btn-ghost">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Returns & Claims Overview</h1>
+        <p class="subtitle">
+          Centralized monitoring across Trendyol accounts with repeat-claim detection and smart alerts.
+        </p>
+      </div>
+      <div class="header-actions">
+        <span class="last-sync-text">
+          Last sync: <strong id="lastSyncTime">--</strong>
+        </span>
+      </div>
+    </section>
+
+    <!-- KPI Summary Cards -->
+    <section class="kpi-grid" aria-label="Key Metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Total Returns</span>
+        <strong class="kpi-value" id="kpiTotalReturns">0</strong>
+        <span class="kpi-meta">Across all registered stores</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">New Today</span>
+        <strong class="kpi-value" id="kpiNewToday">0</strong>
+        <span class="kpi-meta">Received within 24 hours</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">In Progress</span>
+        <strong class="kpi-value warning-text" id="kpiInProgress">0</strong>
+        <span class="kpi-meta">Awaiting review or action</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Approved / Rejected</span>
+        <strong class="kpi-value" id="kpiApprovedRejected">0 / 0</strong>
+        <span class="kpi-meta">Resolved claim outcomes</span>
+      </article>
+
+      <article class="kpi-card highlight-alert">
+        <span class="kpi-label">Repeat Claims</span>
+        <strong class="kpi-value danger-text" id="kpiRepeatClaims">0</strong>
+        <span class="kpi-meta">Same order & item after close/reject</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Stores (Active / Issues)</span>
+        <strong class="kpi-value" id="kpiStoresHealth">0 / 0</strong>
+        <span class="kpi-meta">Capacity planned up to 50 stores</span>
+      </article>
+    </section>
+
+    <!-- Analytics Breakdown: Top Returned Products & Top Reasons -->
+    <section class="analytics-grid">
+      <article class="card">
+        <div class="card-header">
+          <h2>Most Returned Products</h2>
+          <span class="card-tag">By Barcode / SKU</span>
+        </div>
+        <ul id="topProductsList" class="rank-list">
+          <li class="empty-state">No return data loaded yet.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>Top Return Reasons</h2>
+          <span class="card-tag">Trend Analysis</span>
+        </div>
+        <ul id="topReasonsList" class="rank-list">
+          <li class="empty-state">No return reasons recorded yet.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- Main Workspace: Recent Returns & Smart Alerts Log -->
+    <section class="workspace-grid">
+      <article class="card">
+        <div class="card-header">
+          <h2>Recent Returns</h2>
+          <a href="returns.html" class="link-action">View all returns →</a>
+        </div>
+        <div id="recentReturnsList" class="returns-feed">
+          <div class="empty-state">
+            No returns yet. Add a store or run the Order #10001 test in <strong>Mock Trendyol</strong>.
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>Recent Smart Alerts</h2>
+          <a href="notifications.html" class="link-action">Open alerts page →</a>
+        </div>
+        <div id="recentAlertsList" class="alerts-feed">
+          <div class="empty-state">No smart alerts triggered yet.</div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Photo Preview Modal -->
+  <div id="photoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+    <div class="modal-backdrop" id="photoModalBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="photoModalTitle">Product / Return Photo</h3>
+        <button type="button" id="btnClosePhotoModal" class="btn btn-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="photoModalImg" src="" alt="Returned item evidence" />
+        <p id="photoModalCaption" class="modal-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/auth-guard.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

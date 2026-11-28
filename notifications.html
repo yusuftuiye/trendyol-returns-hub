@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendyol Returns Hub — Alerts & Logs</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="brand">
+        <span class="brand-dot"></span>
+        <span>Trendyol Returns Hub</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="stores.html" class="nav-link">Stores</a>
+        <a href="returns.html" class="nav-link">Returns</a>
+        <a href="notifications.html" class="nav-link active">
+          Alerts <span id="navAlertBadge" class="badge-count">0</span>
+        </a>
+        <a href="users.html" class="nav-link admin-only">Users</a>
+        <a href="mock-trendyol.html" class="nav-link">Mock Trendyol</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="sync-status-pill" id="syncStatusPill">
+        <span class="status-dot idle"></span>
+        <span id="autoSyncCountdown">Auto-sync: 15:00</span>
+      </div>
+      <button type="button" id="btnSyncNow" class="btn btn-primary">Sync Now</button>
+      <div class="user-chip">
+        <span id="currentUserName">Loading...</span>
+        <span id="currentUserRole" class="role-pill">ROLE</span>
+      </div>
+      <button type="button" id="btnLogout" class="btn btn-ghost">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Smart Alerts & System Logs</h1>
+        <p class="subtitle">
+          Deduplicated notifications for new returns, repeat claims, status updates, deadlines, and sync/audit history.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnMarkAllRead" class="btn btn-secondary">Mark All Read</button>
+      </div>
+    </section>
+
+    <!-- View Switcher Tabs -->
+    <div class="tab-bar" role="tablist" aria-label="Logs and Alerts Tabs">
+      <button type="button" class="tab-btn active" data-tab="alertsTab">Smart Alerts</button>
+      <button type="button" class="tab-btn" data-tab="syncLogsTab">Sync Logs</button>
+      <button type="button" class="tab-btn admin-only" data-tab="auditLogsTab">Staff Audit Log</button>
+    </div>
+
+    <!-- Tab 1: Smart Alerts -->
+    <section id="alertsTab" class="card tab-panel active">
+      <div class="card-header">
+        <h2>Alerts Feed</h2>
+        <select id="filterAlertType" class="select-compact">
+          <option value="ALL">All Alert Types</option>
+          <option value="NEW_RETURN">New Return</option>
+          <option value="REPEAT_RETURN">Repeat Return</option>
+          <option value="STATUS_CHANGED">Status Changed</option>
+          <option value="DEADLINE_APPROACHING">Deadline Approaching</option>
+          <option value="CONNECTION_FAILED">Connection Failed</option>
+        </select>
+      </div>
+
+      <div id="alertsListContainer" class="alerts-feed">
+        <div class="empty-state">No alerts recorded yet.</div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Sync Logs -->
+    <section id="syncLogsTab" class="card tab-panel hidden">
+      <div class="card-header">
+        <h2>Synchronization History</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Store</th>
+              <th>Status</th>
+              <th>Fetched</th>
+              <th>New / Updated</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="syncLogsTableBody">
+            <tr>
+              <td colspan="6" class="empty-state">No sync runs logged yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 3: Staff Audit Logs (Admin) -->
+    <section id="auditLogsTab" class="card tab-panel hidden admin-only">
+      <div class="card-header">
+        <h2>Staff & Admin Actions Log</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>User</th>
+              <th>Role</th>
+              <th>Action</th>
+              <th>Target</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="auditLogsTableBody">
+            <tr>
+              <td colspan="6" class="empty-state">No staff actions recorded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/auth-guard.js"></script>
+  <script type="module" src="js/notifications.js"></script>
+</body>
+</html>

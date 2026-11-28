@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendyol Returns Hub — Mock Trendyol Simulator</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="brand">
+        <span class="brand-dot"></span>
+        <span>Trendyol Returns Hub</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="stores.html" class="nav-link">Stores</a>
+        <a href="returns.html" class="nav-link">Returns</a>
+        <a href="notifications.html" class="nav-link">
+          Alerts <span id="navAlertBadge" class="badge-count">0</span>
+        </a>
+        <a href="users.html" class="nav-link admin-only">Users</a>
+        <a href="mock-trendyol.html" class="nav-link active">Mock Trendyol</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="sync-status-pill" id="syncStatusPill">
+        <span class="status-dot idle"></span>
+        <span id="autoSyncCountdown">Auto-sync: 15:00</span>
+      </div>
+      <button type="button" id="btnSyncNow" class="btn btn-primary">Sync Now</button>
+      <div class="user-chip">
+        <span id="currentUserName">Loading...</span>
+        <span id="currentUserRole" class="role-pill">ROLE</span>
+      </div>
+      <button type="button" id="btnLogout" class="btn btn-ghost">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Mock Trendyol API Simulator</h1>
+        <p class="subtitle">
+          Simulate Trendyol return claims, upload product/damage photos, test multi-store errors, and run the Order #10001 scenario.
+        </p>
+      </div>
+    </section>
+
+    <!-- Core Test Scenario Runner (Order #10001) -->
+    <section class="card scenario-card">
+      <div class="card-header">
+        <h2>Order #10001 Repeat-Claim Test Scenario</h2>
+        <span class="card-tag">7-Step Verification + Multi-Item Check</span>
+      </div>
+      <p class="helper-text">
+        Tests creating claim #10001, triggering a new alert, rejecting it, submitting a repeat claim on the same barcode,
+        testing a second item with a different barcode on Order #10001, and re-syncing without duplicates.
+      </p>
+      <div class="scenario-actions">
+        <button type="button" id="btnStep1Create10001" class="btn btn-secondary">1. Create Claim (Order #10001)</button>
+        <button type="button" id="btnStep3Reject10001" class="btn btn-secondary">2. Set Status: Rejected</button>
+        <button type="button" id="btnStep4RepeatSameBarcode" class="btn btn-secondary">3. Repeat Claim (Same Barcode)</button>
+        <button type="button" id="btnStepDiffBarcode10001" class="btn btn-secondary">4. Second Item (Diff Barcode)</button>
+        <button type="button" id="btnRunFullScenario" class="btn btn-primary">Run Full Scenario & Sync</button>
+      </div>
+      <div id="scenarioOutputLog" class="log-console">Ready to run test scenario...</div>
+    </section>
+
+    <!-- Custom Mock Claim Builder (With Damage / Product Photo Upload) -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Simulate Custom Trendyol Return Claim</h2>
+        <span class="card-tag">Includes Product / Damage Photo</span>
+      </div>
+
+      <form id="mockClaimForm" class="form-grid">
+        <div class="form-group">
+          <label for="mockStoreSelect">Target Store</label>
+          <select id="mockStoreSelect" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="mockOrderNumber">Order Number</label>
+          <input type="text" id="mockOrderNumber" value="10001" required />
+        </div>
+
+        <div class="form-group">
+          <label for="mockClaimId">Trendyol Claim ID</label>
+          <input type="text" id="mockClaimId" placeholder="CLM-10001-A" required />
+        </div>
+
+        <div class="form-group">
+          <label for="mockProductName">Product Name</label>
+          <input type="text" id="mockProductName" placeholder="Oversized Hoodie - Black (L)" required />
+        </div>
+
+        <div class="form-group">
+          <label for="mockBarcode">Barcode / SKU</label>
+          <input type="text" id="mockBarcode" placeholder="869000111001" required />
+        </div>
+
+        <div class="form-group">
+          <label for="mockReturnReason">Return Reason</label>
+          <select id="mockReturnReason">
+            <option value="Damaged / Defective Item">Damaged / Defective Item</option>
+            <option value="Wrong Size">Wrong Size</option>
+            <option value="Not as Described">Not as Described</option>
+            <option value="Wrong Item Sent">Wrong Item Sent</option>
+            <option value="Changed Mind">Changed Mind</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="mockClaimStatus">Initial Status</label>
+          <select id="mockClaimStatus">
+            <option value="NEW">New</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="mockDeadlineHours">Processing Deadline (Hours from now)</label>
+          <input type="number" id="mockDeadlineHours" value="72" min="-24" max="720" />
+        </div>
+
+        <div class="form-group full-span">
+          <label for="mockProductPhoto">Upload Product / Damage Photo (Optional)</label>
+          <input type="file" id="mockProductPhoto" accept="image/*" />
+          <div id="mockPhotoPreviewWrap" class="photo-preview-wrap hidden">
+            <img id="mockPhotoPreviewImg" src="" alt="Uploaded mock product preview" />
+            <button type="button" id="btnClearMockPhoto" class="btn btn-ghost">Remove Photo</button>
+          </div>
+        </div>
+
+        <div class="form-actions full-span">
+          <button type="submit" class="btn btn-primary">Add to Mock Trendyol Feed</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Mock Store Failure Simulation -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Mock Store Connection Simulation</h2>
+        <span class="card-tag">Fault Isolation Test</span>
+      </div>
+      <div class="inline-form">
+        <div class="form-group">
+          <label for="simErrorStoreSelect">Store</label>
+          <select id="simErrorStoreSelect"></select>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="simStoreFailToggle" />
+            <span>Simulate API Connection Failure for this Store</span>
+          </label>
+        </div>
+        <button type="button" id="btnApplyStoreSim" class="btn btn-secondary">Apply Simulation</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/auth-guard.js"></script>
+  <script type="module" src="js/mock-simulator.js"></script>
+</body>
+</html>

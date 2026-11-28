@@ -1,0 +1,12 @@
+{
+  "name": "trendyol-returns-hub",
+  "version": "1.0.0",
+  "description": "Centralized Trendyol Returns & Claims Management System",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "nodemailer": "^6.9.16"
+  }
+}

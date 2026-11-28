@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendyol Returns Hub — Team & User Access</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="brand">
+        <span class="brand-dot"></span>
+        <span>Trendyol Returns Hub</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="stores.html" class="nav-link">Stores</a>
+        <a href="returns.html" class="nav-link">Returns</a>
+        <a href="notifications.html" class="nav-link">
+          Alerts <span id="navAlertBadge" class="badge-count">0</span>
+        </a>
+        <a href="users.html" class="nav-link active admin-only">Users</a>
+        <a href="mock-trendyol.html" class="nav-link">Mock Trendyol</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="sync-status-pill" id="syncStatusPill">
+        <span class="status-dot idle"></span>
+        <span id="autoSyncCountdown">Auto-sync: 15:00</span>
+      </div>
+      <button type="button" id="btnSyncNow" class="btn btn-primary">Sync Now</button>
+      <div class="user-chip">
+        <span id="currentUserName">Loading...</span>
+        <span id="currentUserRole" class="role-pill">ROLE</span>
+      </div>
+      <button type="button" id="btnLogout" class="btn btn-ghost">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Team & Dashboard Access</h1>
+        <p class="subtitle">
+          Admin control panel to create login accounts, assign Admin or Staff roles, and manage access.
+        </p>
+      </div>
+    </section>
+
+    <!-- Notice if a non-admin visits this URL directly -->
+    <section id="nonAdminNotice" class="card hidden">
+      <p class="error-banner">
+        Access Restricted: Only users with the <strong>ADMIN</strong> role can manage team accounts and passwords.
+      </p>
+    </section>
+
+    <!-- Admin-Only: Create & Manage Users -->
+    <section class="card admin-only" id="teamAccessSection">
+      <div class="card-header">
+        <h2>Create New Dashboard Login</h2>
+        <span class="card-tag">Admin Only</span>
+      </div>
+
+      <form id="createUserForm" class="form-grid">
+        <div class="form-group">
+          <label for="newUserName">Full Name</label>
+          <input type="text" id="newUserName" placeholder="e.g. Ahmet Yilmaz" required />
+        </div>
+
+        <div class="form-group">
+          <label for="newUserEmail">Login Email</label>
+          <input type="email" id="newUserEmail" placeholder="staff@activeonline.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="newUserPassword">Initial Password (min 6 chars)</label>
+          <input type="text" id="newUserPassword" minlength="6" placeholder="Enter initial password" required />
+        </div>
+
+        <div class="form-group">
+          <label for="newUserRole">Role</label>
+          <select id="newUserRole">
+            <option value="STAFF">STAFF (Returns & Alerts)</option>
+            <option value="ADMIN">ADMIN (Full Access)</option>
+          </select>
+        </div>
+
+        <div class="form-actions full-span">
+          <button type="submit" id="btnCreateUser" class="btn btn-primary">Create Dashboard Account</button>
+          <span id="createUserFeedback" class="helper-text"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Registered Team Accounts Table -->
+    <section class="card admin-only">
+      <div class="card-header">
+        <h2>Authorized Dashboard Users (<span id="usersCountLabel">0</span>)</h2>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="teamUsersTableBody">
+            <tr>
+              <td colspan="5" class="empty-state">No team accounts loaded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/auth-guard.js"></script>
+  <script type="module" src="js/users.js"></script>
+</body>
+</html>

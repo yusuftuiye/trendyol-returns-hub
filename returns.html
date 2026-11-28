@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendyol Returns Hub — Returns Management</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="brand">
+        <span class="brand-dot"></span>
+        <span>Trendyol Returns Hub</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="stores.html" class="nav-link">Stores</a>
+        <a href="returns.html" class="nav-link active">Returns</a>
+        <a href="notifications.html" class="nav-link">
+          Alerts <span id="navAlertBadge" class="badge-count">0</span>
+        </a>
+        <a href="users.html" class="nav-link admin-only">Users</a>
+        <a href="mock-trendyol.html" class="nav-link">Mock Trendyol</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="sync-status-pill" id="syncStatusPill">
+        <span class="status-dot idle"></span>
+        <span id="autoSyncCountdown">Auto-sync: 15:00</span>
+      </div>
+      <button type="button" id="btnSyncNow" class="btn btn-primary">Sync Now</button>
+      <div class="user-chip">
+        <span id="currentUserName">Loading...</span>
+        <span id="currentUserRole" class="role-pill">ROLE</span>
+      </div>
+      <button type="button" id="btnLogout" class="btn btn-ghost">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Returns & Claims Management</h1>
+        <p class="subtitle">
+          Filter claims by store, date, and status; inspect return reasons and photos; approve or reject items.
+        </p>
+      </div>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="card">
+      <form id="returnsFilterForm" class="filters-grid">
+        <div class="form-group">
+          <label for="filterSearch">Search (Order #, Claim ID, Product, Barcode)</label>
+          <input type="search" id="filterSearch" placeholder="e.g. 10001 or 869000..." />
+        </div>
+
+        <div class="form-group">
+          <label for="filterStore">Store</label>
+          <select id="filterStore">
+            <option value="ALL">All Stores</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filterStatus">Status</label>
+          <select id="filterStatus">
+            <option value="ALL">All Statuses</option>
+            <option value="NEW">New</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filterFromDate">From Date</label>
+          <input type="date" id="filterFromDate" />
+        </div>
+
+        <div class="form-group">
+          <label for="filterToDate">To Date</label>
+          <input type="date" id="filterToDate" />
+        </div>
+
+        <div class="form-group filter-repeat-wrap">
+          <label class="checkbox-label">
+            <input type="checkbox" id="filterRepeatOnly" />
+            <span>Repeat Claims Only</span>
+          </label>
+          <button type="button" id="btnResetFilters" class="btn btn-ghost">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Returns Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Return Claims (<span id="returnsCountLabel">0</span>)</h2>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Order # / Return ID</th>
+              <th>Store</th>
+              <th>Product & Barcode</th>
+              <th>Return Reason</th>
+              <th>Date / Deadline</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="returnsTableBody">
+            <tr>
+              <td colspan="8" class="empty-state">No return claims match the current filters.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Photo Preview Modal -->
+  <div id="photoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+    <div class="modal-backdrop" id="photoModalBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="photoModalTitle">Product / Return Photo</h3>
+        <button type="button" id="btnClosePhotoModal" class="btn btn-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="photoModalImg" src="" alt="Returned item evidence" />
+        <p id="photoModalCaption" class="modal-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/auth-guard.js"></script>
+  <script type="module" src="js/returns.js"></script>
+</body>
+</html>

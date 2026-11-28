@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendyol Returns Hub — Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="auth-body">
+  <main class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-dot"></span>
+      <h1>Trendyol Returns Hub</h1>
+      <p class="subtitle">Centralized claims & returns workspace</p>
+    </div>
+
+    <form id="loginForm" class="form-stack">
+      <div class="form-group">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" name="email" placeholder="admin@activeonline.com" required />
+      </div>
+
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" name="password" placeholder="••••••••" required />
+      </div>
+
+      <p id="loginError" class="error-banner hidden"></p>
+
+      <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-full">
+        Sign In
+      </button>
+    </form>
+
+    <div class="auth-help">
+      <p><strong>Roles:</strong> <code>ADMIN</code> manages up to 50 Trendyol accounts & sync settings; <code>STAFF</code> reviews returns, updates statuses & handles alerts.</p>
+    </div>
+  </main>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>
