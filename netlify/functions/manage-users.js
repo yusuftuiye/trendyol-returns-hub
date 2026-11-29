@@ -1,41 +1,26 @@
 const admin = require("firebase-admin");
 
-function formatPrivateKey(rawKey) {
-  if (!rawKey) return "";
-
-  // Trim whitespace and surrounding quotes if present
-  let key = rawKey.trim().replace(/^["']+|["']+$/g, "");
-
-  // Convert literal "\n" sequences into real newlines
-  key = key.replace(/\\n/g, "\n");
-
-  // If real newlines already exist and PEM is intact, return trimmed key
-  if (key.includes("\n") && key.includes("-----BEGIN PRIVATE KEY-----")) {
-    return key.trim();
+function getServiceAccount() {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    return JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
   }
 
-  // Fallback for when line breaks were flattened into spaces
-  const beginMarker = "-----BEGIN PRIVATE KEY-----";
-  const endMarker = "-----END PRIVATE KEY-----";
+  const rawKey = (process.env.FIREBASE_PRIVATE_KEY || "")
+    .trim()
+    .replace(/^["']+|["']+$/g, "")
+    .replace(/\\n/g, "\n");
 
-  if (key.includes(beginMarker) && key.includes(endMarker)) {
-    const startIdx = key.indexOf(beginMarker) + beginMarker.length;
-    const endIdx = key.indexOf(endMarker);
-    const bodyClean = key.slice(startIdx, endIdx).replace(/\s+/g, "");
-    const wrappedBody = bodyClean.match(/.{1,64}/g)?.join("\n") || bodyClean;
-    return `${beginMarker}\n${wrappedBody}\n${endMarker}`;
-  }
-
-  return key;
+  return {
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    privateKey: rawKey
+  };
 }
 
 if (!admin.apps.length) {
+  const serviceAccount = getServiceAccount();
   admin.initializeApp({
-    credential: admin.credential.cert({
-      projectId: process.env.FIREBASE_PROJECT_ID,
-      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-      privateKey: formatPrivateKey(process.env.FIREBASE_PRIVATE_KEY)
-    })
+    credential: admin.credential.cert(serviceAccount)
   });
 }
 
