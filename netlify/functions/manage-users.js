@@ -91,6 +91,7 @@ exports.handler = async (event) => {
       body: JSON.stringify({ ok: true, uid: userRecord.uid })
     };
   } catch (err) {
+    console.error("MANAGE_USERS_ERROR:", err);
     return {
       statusCode: 400,
       headers: { "Content-Type": "application/json" },
