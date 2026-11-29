@@ -10,11 +10,22 @@ const photoModalTitle = document.getElementById("photoModalTitle");
 const photoModalCaption = document.getElementById("photoModalCaption");
 
 function openPhotoModal(item) {
-  if (!photoModal || !item.photoUrl) return;
-  photoModalImg.src = item.photoUrl;
+  const photoUrl = item.photoUrl || item.returnPhotoDataUrl;
+  if (!photoModal || !photoUrl) return;
+  photoModalImg.src = photoUrl;
   photoModalTitle.textContent = `${item.productName} — Order #${item.orderNumber}`;
   photoModalCaption.textContent = `Store: ${item.storeName} | Reason: ${item.reason} | Claim ID: ${item.claimId}`;
   photoModal.classList.remove("hidden");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
 document.getElementById("btnClosePhotoModal")?.addEventListener("click", () => photoModal.classList.add("hidden"));
@@ -76,23 +87,23 @@ function renderDashboard() {
           (r, idx) => `
           <div class="return-item-card ${r.isRepeatClaim ? "repeat-highlight" : ""}">
             ${
-              r.photoUrl
-                ? `<img src="${r.photoUrl}" alt="${r.productName}" class="return-thumb" data-photo-idx="${idx}" title="Click to enlarge" />`
+              r.photoUrl || r.returnPhotoDataUrl
+                ? `<img src="${escapeHtml(r.photoUrl || r.returnPhotoDataUrl)}" alt="${escapeHtml(r.productName)}" class="return-thumb" data-photo-idx="${idx}" title="Click to enlarge" />`
                 : `<div class="return-thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#64748b;">No Photo</div>`
             }
             <div class="return-item-body">
               <div class="return-item-top">
                 <div>
-                  <strong>Order #${r.orderNumber}</strong> · <code>${r.claimId}</code>
+                  <strong>Order #${escapeHtml(r.orderNumber)}</strong> · <code>${escapeHtml(r.claimId)}</code>
                   ${r.isRepeatClaim ? `<span class="pill pill-REPEAT">REPEAT RETURN</span>` : ""}
                 </div>
                 <span class="pill pill-${r.status || "NEW"}">${r.status || "NEW"}</span>
               </div>
               <div class="return-meta-line">
-                <strong>Store:</strong> ${r.storeName} · <strong>Product:</strong> ${r.productName} (<code>${r.barcode}</code>)
+                <strong>Store:</strong> ${escapeHtml(r.storeName)} · <strong>Product:</strong> ${escapeHtml(r.productName)} (<code>${escapeHtml(r.barcode)}</code>)
               </div>
               <div class="return-meta-line">
-                <strong>Reason:</strong> ${r.reason} · <span>${new Date(r.createdAt).toLocaleString()}</span>
+                <strong>Reason:</strong> ${escapeHtml(r.reason)} · <span>${new Date(r.createdAt).toLocaleString()}</span>
               </div>
             </div>
           </div>
@@ -119,10 +130,10 @@ function renderDashboard() {
         .slice(0, 6)
         .map(
           (a) => `
-          <div class="alert-card type-${a.type} ${a.isRead ? "" : "unread"}">
+          <div class="alert-card type-${escapeHtml(a.type)} ${a.isRead ? "" : "unread"}">
             <div>
-              <div><span class="pill pill-NEW">${a.type}</span> <strong>${a.storeName || ""}</strong></div>
-              <div class="return-meta-line">${a.message}</div>
+            <div><span class="pill pill-NEW">${escapeHtml(a.type)}</span> <strong>${escapeHtml(a.storeName || "")}</strong></div>
+            <div class="return-meta-line">${escapeHtml(a.message)}</div>
             </div>
             <span class="helper-text">${new Date(a.createdAt).toLocaleTimeString()}</span>
           </div>
@@ -145,7 +156,7 @@ function renderRankList(elementId, countsMap, emptyText) {
     .map(
       ([label, count]) => `
       <li class="rank-item">
-        <span>${label}</span>
+        <span>${escapeHtml(label)}</span>
         <span class="rank-count">${count}</span>
       </li>
     `

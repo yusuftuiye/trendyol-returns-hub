@@ -239,17 +239,18 @@ export async function createOrSyncReturn(claimInput) {
   return docPayload;
 }
 
-export async function updateReturnStatus(claimId, newStatus, actorName = "Staff") {
+export async function updateReturnStatus(returnDocId, newStatus, actorName = "Staff", decisionNote = "", claimId = returnDocId) {
   const nowIso = new Date().toISOString();
 
   if (IS_DEMO_MODE) {
     const data = loadDemoDB();
-    const item = data.returns.find((r) => r.claimId === claimId);
+    const item = data.returns.find((r) => r.id === returnDocId || r.claimId === returnDocId);
     if (!item || item.status === newStatus) return;
 
     const oldStatus = item.status;
     item.status = newStatus;
     item.updatedAt = nowIso;
+    if (decisionNote) item.decisionNote = decisionNote;
 
     pushDemoAlert(data, {
       dedupKey: `STATUS:${claimId}:${newStatus}`,
@@ -272,10 +273,12 @@ export async function updateReturnStatus(claimId, newStatus, actorName = "Staff"
     return;
   }
 
-  await updateDoc(doc(db, "returns", claimId), {
+  const returnUpdate = {
     status: newStatus,
     updatedAt: nowIso
-  });
+  };
+  if (decisionNote) returnUpdate.decisionNote = decisionNote;
+  await updateDoc(doc(db, "returns", returnDocId), returnUpdate);
 
   await setDoc(
     doc(db, "notifications", `STATUS_${claimId}_${newStatus}`),

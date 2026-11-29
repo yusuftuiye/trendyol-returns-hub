@@ -23,9 +23,17 @@ let currentUserProfile = {
 
 let countdownInterval = null;
 let remainingSeconds = 15 * 60;
+let resolveAuthReady;
+const authReady = new Promise((resolve) => {
+  resolveAuthReady = resolve;
+});
 
 export function getCurrentUser() {
   return currentUserProfile;
+}
+
+export function waitForAuthReady() {
+  return authReady;
 }
 
 export function isAdmin() {
@@ -124,6 +132,7 @@ export async function triggerSyncNow(isAutomatic = false) {
 
 function mountHeaderUI(profile) {
   currentUserProfile = profile;
+  resolveAuthReady(profile);
   const nameEl = document.getElementById("currentUserName");
   const roleEl = document.getElementById("currentUserRole");
   if (nameEl) nameEl.textContent = profile.name;

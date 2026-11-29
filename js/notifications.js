@@ -4,6 +4,16 @@ import { doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.2/fireba
 
 let allAlerts = [];
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
 // Tab switching
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -36,17 +46,17 @@ function renderAlerts() {
   container.innerHTML = filtered
     .map(
       (a) => `
-      <div class="alert-card type-${a.type} ${a.isRead ? "" : "unread"}">
+      <div class="alert-card type-${escapeHtml(a.type)} ${a.isRead ? "" : "unread"}">
         <div>
           <div>
-            <span class="pill pill-NEW">${a.type}</span>
-            <strong>${a.storeName || "System"}</strong>
+            <span class="pill pill-NEW">${escapeHtml(a.type)}</span>
+            <strong>${escapeHtml(a.storeName || "System")}</strong>
             ${a.isRead ? `<span class="helper-text">(Read)</span>` : `<span class="pill pill-REPEAT">UNREAD</span>`}
           </div>
-          <div class="return-meta-line">${a.message}</div>
+          <div class="return-meta-line">${escapeHtml(a.message)}</div>
           <div class="helper-text">${new Date(a.createdAt).toLocaleString()}</div>
         </div>
-        ${!a.isRead ? `<button type="button" class="btn btn-ghost btn-sm" data-read="${a.id}">Mark Read</button>` : ""}
+        ${!a.isRead ? `<button type="button" class="btn btn-ghost btn-sm" data-read="${escapeHtml(a.id)}">Mark Read</button>` : ""}
       </div>
     `
     )

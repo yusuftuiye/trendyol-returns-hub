@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Returns Management Hub — ClothHub Reviewer</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #161822;
+      --muted: #5f6678;
+      --border: #e2e6ef;
+      --accent: #f27a1a;
+      --approve: #157347;
+      --reject: #b42318;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 60px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .header h1 { font-size: 1.4rem; }
+    .header p { color: var(--muted); font-size: 0.92rem; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn.active { border-color: var(--accent); color: var(--accent); }
+    .btn-approve { background: var(--approve); border-color: var(--approve); color: #fff; }
+    .btn-reject { background: var(--reject); border-color: var(--reject); color: #fff; }
+    .list { display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 18px;
+    }
+    @media (max-width: 720px) {
+      .card { grid-template-columns: 1fr; }
+    }
+    .row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .PENDING_REVIEW { background: #fff4e5; color: #9a5200; }
+    .APPROVED { background: #e8f7ee; color: #157347; }
+    .REJECTED { background: #fdecec; color: #b42318; }
+    .barcode-box {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 0.9rem;
+      background: #f1f4f9;
+      border: 1px dashed #b9c2d4;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin: 6px 0;
+    }
+    .meta { font-size: 0.92rem; margin-top: 6px; }
+    .note-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .photo-box img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>Returns Management Hub</h1>
+        <p>Connected to <strong>mockshop-62dae</strong> — Approve or reject return requests with live sync to ClothHub.</p>
+      </div>
+      <div class="filters">
+        <button class="btn active" data-filter="ALL">All (<span id="count-all">0</span>)</button>
+        <button class="btn" data-filter="PENDING_REVIEW">Pending (<span id="count-pending">0</span>)</button>
+        <button class="btn" data-filter="APPROVED">Approved (<span id="count-approved">0</span>)</button>
+        <button class="btn" data-filter="REJECTED">Rejected (<span id="count-rejected">0</span>)</button>
+      </div>
+    </header>
+
+    <main id="returns-list" class="list">
+      <p style="color:var(--muted);">Loading return requests from Firestore...</p>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      updateDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBMH1ew0DkLuJvfDgANmOURmMsB473g6uE",
+      authDomain: "mockshop-62dae.firebaseapp.com",
+      projectId: "mockshop-62dae",
+      storageBucket: "mockshop-62dae.firebasestorage.app",
+      messagingSenderId: "1072742787571",
+      appId: "1:1072742787571:web:98e337ca78f3359ace8a86",
+      measurementId: "G-TV3R2T3SRH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let allReturns = [];
+    let currentFilter = "ALL";
+
+    function formatTime(ts) {
+      if (!ts) return "Just now";
+      return typeof ts.toDate === "function" ? ts.toDate().toLocaleString() : String(ts);
+    }
+
+    function updateCounters() {
+      document.getElementById("count-all").textContent = allReturns.length;
+      document.getElementById("count-pending").textContent = allReturns.filter((r) => r.returnStatus === "PENDING_REVIEW").length;
+      document.getElementById("count-approved").textContent = allReturns.filter((r) => r.returnStatus === "APPROVED").length;
+      document.getElementById("count-rejected").textContent = allReturns.filter((r) => r.returnStatus === "REJECTED").length;
+    }
+
+    function renderList() {
+      const listEl = document.getElementById("returns-list");
+      const filtered = currentFilter === "ALL"
+        ? allReturns
+        : allReturns.filter((r) => r.returnStatus === currentFilter);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card"><p style="color:var(--muted);">No return requests in this view.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => `
+        <article class="card" data-doc-id="${item.docId}">
+          <div>
+            <div class="row-top">
+              <strong>Return ID: ${item.returnId || item.docId}</strong>
+              <span style="color:var(--muted);">Order: ${item.orderId || "—"}</span>
+              <span class="badge ${item.returnStatus || "PENDING_REVIEW"}">${item.returnStatus || "PENDING_REVIEW"}</span>
+            </div>
+
+            <div class="meta"><strong>Product:</strong> ${item.productName || "Clothing Item"}</div>
+            <div><strong>Barcode:</strong> <span class="barcode-box">${item.barcode || "—"}</span></div>
+            <div class="meta"><strong>Reason:</strong> ${item.returnReason || "—"}</div>
+            ${item.returnNote ? `<div class="meta" style="color:var(--muted);"><strong>Customer Note:</strong> ${item.returnNote}</div>` : ""}
+            <div class="meta" style="font-size:0.82rem; color:var(--muted);">Submitted: ${formatTime(item.createdAt)}</div>
+
+            <input
+              type="text"
+              class="note-input"
+              placeholder="Optional note to customer (e.g., Approved for refund / Invalid photo)..."
+              value="${(item.decisionNote || "").replace(/"/g, "&quot;")}"
+            />
+
+            <div class="actions">
+              <button class="btn btn-approve" data-action="APPROVED">Approve Return</button>
+              <button class="btn btn-reject" data-action="REJECTED">Reject Return</button>
+              <button class="btn" data-action="PENDING_REVIEW">Reset Pending</button>
+            </div>
+          </div>
+
+          <div class="photo-box">
+            ${
+              item.returnPhotoDataUrl
+                ? `<img src="${item.returnPhotoDataUrl}" alt="Return proof" />`
+                : `<p style="color:var(--muted);">No photo uploaded</p>`
+            }
+          </div>
+        </article>
+      `).join("");
+
+      listEl.querySelectorAll("[data-action]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const cardEl = btn.closest("[data-doc-id]");
+          const docId = cardEl.dataset.docId;
+          const nextStatus = btn.dataset.action;
+          const decisionNote = cardEl.querySelector(".note-input").value.trim();
+
+          btn.disabled = true;
+          try {
+            await updateDoc(doc(db, "returns", docId), {
+              returnStatus: nextStatus,
+              decisionNote,
+              reviewedAt: serverTimestamp()
+            });
+          } catch (err) {
+            console.error("Failed to update return status:", err);
+            alert("Error updating status: " + err.message);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    document.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    await signInAnonymously(auth);
+    onSnapshot(collection(db, "returns"), (snap) => {
+      allReturns = snap.docs.map((d) => ({ docId: d.id, ...d.data() }));
+      updateCounters();
+      renderList();
+    });
+  </script>
+</body>
+</html>
