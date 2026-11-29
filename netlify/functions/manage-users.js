@@ -1,11 +1,40 @@
 const admin = require("firebase-admin");
 
+function formatPrivateKey(rawKey) {
+  if (!rawKey) return "";
+
+  // Trim whitespace and surrounding quotes if present
+  let key = rawKey.trim().replace(/^["']+|["']+$/g, "");
+
+  // Convert literal "\n" sequences into real newlines
+  key = key.replace(/\\n/g, "\n");
+
+  // If real newlines already exist and PEM is intact, return trimmed key
+  if (key.includes("\n") && key.includes("-----BEGIN PRIVATE KEY-----")) {
+    return key.trim();
+  }
+
+  // Fallback for when line breaks were flattened into spaces
+  const beginMarker = "-----BEGIN PRIVATE KEY-----";
+  const endMarker = "-----END PRIVATE KEY-----";
+
+  if (key.includes(beginMarker) && key.includes(endMarker)) {
+    const startIdx = key.indexOf(beginMarker) + beginMarker.length;
+    const endIdx = key.indexOf(endMarker);
+    const bodyClean = key.slice(startIdx, endIdx).replace(/\s+/g, "");
+    const wrappedBody = bodyClean.match(/.{1,64}/g)?.join("\n") || bodyClean;
+    return `${beginMarker}\n${wrappedBody}\n${endMarker}`;
+  }
+
+  return key;
+}
+
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
       projectId: process.env.FIREBASE_PROJECT_ID,
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-      privateKey: (process.env.FIREBASE_PRIVATE_KEY || "").replace(/\\n/g, "\n")
+      privateKey: formatPrivateKey(process.env.FIREBASE_PRIVATE_KEY)
     })
   });
 }
@@ -30,6 +59,7 @@ exports.handler = async (event) => {
     } catch (err) {
       return { statusCode: 401, body: JSON.stringify({ error: "Invalid or expired Authorization token" }) };
     }
+
     const callerSnap = await db.collection("users").doc(decoded.uid).get();
     if (!callerSnap.exists || String(callerSnap.data().role || "").toUpperCase() !== "ADMIN") {
       return { statusCode: 403, body: JSON.stringify({ error: "Forbidden: Admin privileges required" }) };
