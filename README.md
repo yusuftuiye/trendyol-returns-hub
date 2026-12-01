@@ -1,8 +1,8 @@
 # Trendyol Returns Hub — Centralized Multi-Store Returns Management System
 
-**Candidate:** Youssef Mohamed Abdelwahab (يوسف محمد عبد الوهاب)  
-**Assessment:** Active Online — Technical Assessment (72 Hours)  
-**Role:** Programmer & Systems Developer (مبرمج ومطور أنظمة)
+**Candidate:** Youssef Mohamed Abdelwahab (يوسف محمد عبد الوهاب)  / youssef mohamed abdelwahab 
+**Assessment:** Active Online — Technical Assessment 
+**Role:** Programmer & Systems Developer (مبرمج ومطور أنظمة) / programer and system devolper
 
 ---
 
