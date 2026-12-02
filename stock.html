@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendyol Returns Hub — Stock & Returned Inventory</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="brand">
+        <span class="brand-dot"></span>
+        <span>Trendyol Returns Hub</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="stores.html" class="nav-link">Stores</a>
+        <a href="returns.html" class="nav-link">Returns</a>
+        <a href="stock.html" class="nav-link active">Stock</a>
+        <a href="notifications.html" class="nav-link">
+          Alerts <span id="navAlertBadge" class="badge-count">0</span>
+        </a>
+        <a href="users.html" class="nav-link admin-only">Users</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="sync-status-pill" id="syncStatusPill">
+        <span class="status-dot idle"></span>
+        <span id="autoSyncCountdown">Auto-sync: 15:00</span>
+      </div>
+      <button type="button" id="btnSyncNow" class="btn btn-primary">Sync Now</button>
+      <div class="user-chip">
+        <span id="currentUserName">Loading...</span>
+        <span id="currentUserRole" class="role-pill">ROLE</span>
+      </div>
+      <button type="button" id="btnLogout" class="btn btn-ghost">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Stock & Returned Inventory</h1>
+        <p class="subtitle">
+          Stock increases only after Trendyol reports the return package as received (WaitingInAction). Check here before producing or ordering new units.
+        </p>
+      </div>
+    </section>
+
+    <!-- Summary KPIs -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Total Tracked Products</span>
+        <strong class="kpi-value" id="kpiStockTotalProducts">0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Already In Stock (Do Not Remake)</span>
+        <strong class="kpi-value" id="kpiStockAvailableProducts">0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Total Available Units</span>
+        <strong class="kpi-value" id="kpiStockTotalUnits">0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Total Units Added via Returns</span>
+        <strong class="kpi-value" id="kpiStockReturnedUnits">0</strong>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="card">
+      <form id="stockFilterForm" class="filters-grid">
+        <div class="form-group">
+          <label for="stockSearch">Search (Product Title, Barcode, Stock Code)</label>
+          <input type="search" id="stockSearch" placeholder="e.g. Hoodie or 869000..." />
+        </div>
+
+        <div class="form-group">
+          <label for="stockAvailabilityFilter">Availability</label>
+          <select id="stockAvailabilityFilter">
+            <option value="ALL">All Products</option>
+            <option value="IN_STOCK">Already In Stock (&gt; 0)</option>
+            <option value="OUT_OF_STOCK">Out of Stock (0)</option>
+          </select>
+        </div>
+
+        <div class="form-group filter-repeat-wrap">
+          <button type="button" id="btnResetStockFilters" class="btn btn-ghost">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Stock Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Inventory List (<span id="stockCountLabel">0</span>)</h2>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Product</th>
+              <th>Barcode / Stock Code</th>
+              <th>Available Stock</th>
+              <th>From Returns</th>
+              <th>Production Status</th>
+              <th>Last Updated</th>
+              <th>Adjust Stock</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody">
+            <tr>
+              <td colspan="8" class="empty-state">Loading stock inventory...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/auth-guard.js"></script>
+  <script type="module" src="js/stock.js"></script>
+</body>
+</html>

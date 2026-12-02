@@ -35,7 +35,14 @@ storeForm?.addEventListener("submit", async (e) => {
   const active = document.getElementById("storeActive").value === "true";
   const apiKey = document.getElementById("apiKeyInput").value.trim();
 
-  await saveStore({ id, storeName, sellerId, mode, active, apiKey });
+  const existingStore = allStores.find((store) => store.id === id);
+  const storeUpdate = { id, storeName, sellerId, mode, active, apiKey };
+  if (existingStore) {
+    storeUpdate.apiKeyMasked = existingStore.apiKeyMasked;
+    if (existingStore.connectionStatus !== undefined) storeUpdate.connectionStatus = existingStore.connectionStatus;
+    if (existingStore.lastSyncAt !== undefined) storeUpdate.lastSyncAt = existingStore.lastSyncAt;
+  }
+  await saveStore(storeUpdate);
   await logAuditAction("SAVE_STORE", sellerId, `Saved store ${storeName}`);
   storeFormSection.classList.add("hidden");
   storeForm.reset();
@@ -63,7 +70,7 @@ function renderStores() {
         <td><span class="pill pill-NEW">${s.mode}</span></td>
         <td><code>${s.apiKeyMasked || "MOCK"}</code></td>
         <td><span class="pill pill-${s.connectionStatus || "CONNECTED"}">${s.connectionStatus || "CONNECTED"}</span></td>
-        <td>${s.lastSyncAt ? new Date(s.lastSyncAt).toLocaleTimeString() : "--"}</td>
+        <td>${s.lastSyncAt ? (window.SiteI18n?.formatDate(s.lastSyncAt, { timeStyle: "short" }) || new Date(s.lastSyncAt).toLocaleTimeString()) : "--"}</td>
         <td>
           <button type="button" class="btn btn-ghost btn-sm" data-edit="${s.id}">Edit</button>
           <button type="button" class="btn btn-ghost btn-sm" data-del="${s.id}">Delete</button>
@@ -99,3 +106,5 @@ subscribeCollection("stores", (stores) => {
   allStores = stores;
   renderStores();
 });
+
+window.addEventListener("languageChanged", renderStores);

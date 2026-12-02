@@ -143,6 +143,36 @@ body {
   font-size: 0.85rem;
 }
 
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.language-switch select {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+}
+
+.language-switch-floating {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  z-index: 30;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
 .role-pill {
   background: var(--secondary);
   color: #fff;
@@ -361,6 +391,32 @@ body {
   flex-shrink: 0;
 }
 
+.stock-product-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #f1f5f9;
+}
+
+.stock-image-cell {
+  width: 82px;
+  text-align: center;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.archived-return-row {
+  opacity: 0.72;
+}
+
 .return-item-body {
   flex: 1;
   min-width: 0;
@@ -412,6 +468,11 @@ body {
   border-left-color: var(--success);
 }
 
+.alert-card.type-STOCK_AVAILABLE {
+  border-left-color: var(--success);
+  background: var(--success-bg);
+}
+
 /* Status & Tag Pills */
 .pill {
   display: inline-block;
@@ -444,6 +505,11 @@ body {
 .pill-REPEAT {
   background: var(--danger-bg);
   color: var(--danger);
+}
+
+.pill-CANCELLED {
+  background: #f1f5f9;
+  color: var(--muted);
 }
 
 /* Buttons & Forms */
@@ -763,4 +829,52 @@ select {
 
 .hidden {
   display: none !important;
+}
+
+[dir="rtl"] body {
+  text-align: right;
+}
+
+[dir="rtl"] .topbar,
+[dir="rtl"] .topbar-left,
+[dir="rtl"] .topbar-right,
+[dir="rtl"] .nav-links {
+  direction: rtl;
+}
+
+[dir="rtl"] .badge-count {
+  margin-left: 0;
+  margin-right: 0.25rem;
+}
+
+[dir="rtl"] .data-table th,
+[dir="rtl"] .data-table td {
+  text-align: right;
+}
+
+[dir="rtl"] .return-item-card.repeat-highlight {
+  border-left: 1px solid var(--border);
+  border-right: 4px solid var(--danger);
+}
+
+[dir="rtl"] .alert-card {
+  border-left: 1px solid var(--border);
+  border-right: 4px solid var(--info);
+}
+
+[dir="rtl"] .alert-card.type-REPEAT_RETURN,
+[dir="rtl"] .alert-card.type-CONNECTION_FAILED {
+  border-right-color: var(--danger);
+}
+
+[dir="rtl"] .alert-card.type-DEADLINE_APPROACHING {
+  border-right-color: var(--warning);
+}
+
+.alert-card.type-STOCK_AVAILABLE {
+  border-right-color: var(--success);
+}
+
+[dir="rtl"] .alert-card.type-NEW_RETURN {
+  border-right-color: var(--success);
 }

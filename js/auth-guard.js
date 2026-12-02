@@ -63,6 +63,8 @@ function applyRoleVisibility(role) {
   document.querySelectorAll(".admin-only").forEach((el) => {
     el.classList.toggle("hidden", !isUserAdmin);
   });
+  document.getElementById("btnSyncNow")?.classList.toggle("hidden", !isUserAdmin);
+  document.getElementById("syncStatusPill")?.classList.toggle("hidden", !isUserAdmin);
 }
 
 function startCountdownTimer(minutes = 15) {
@@ -86,7 +88,8 @@ function startCountdownTimer(minutes = 15) {
 
 export async function triggerSyncNow(isAutomatic = false) {
   if (IS_DEMO_MODE) {
-    alert("Demo preview mode: Sync triggered! (Connect Firebase + Netlify Functions to persist sync data.)");
+    alert(window.SiteI18n?.t("Demo preview mode: Sync triggered! (Connect Firebase + Netlify Functions to persist sync data.)")
+      || "Demo preview mode: Sync triggered! (Connect Firebase + Netlify Functions to persist sync data.)");
     return;
   }
 
@@ -100,17 +103,30 @@ export async function triggerSyncNow(isAutomatic = false) {
   }
 
   try {
+    const user = auth.currentUser;
+    if (!user) {
+      throw new Error(window.SiteI18n?.t("You must be signed in to sync.") || "You must be signed in to sync.");
+    }
+    const idToken = await user.getIdToken();
+
     const res = await fetch("/.netlify/functions/sync-trendyol", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`
+      },
       body: JSON.stringify({
         triggeredBy: isAutomatic ? "AUTO_TIMER" : "MANUAL_BUTTON",
         actorEmail: currentUserProfile.email || "system"
       })
     });
 
-    if (!res.ok) {
-      throw new Error(`Sync endpoint returned ${res.status}`);
+    const result = await res.json();
+    if (!res.ok || !result.ok) {
+      const failures = (result.storeResults || [])
+        .filter((store) => store.status === "FAILED")
+        .map((store) => `${store.storeName}: ${store.error || "Sync failed"}`);
+      throw new Error(failures.join("\n") || result.error || `Sync endpoint returned ${res.status}`);
     }
 
     await logAuditAction(
@@ -118,8 +134,15 @@ export async function triggerSyncNow(isAutomatic = false) {
       "trendyol_stores",
       `Triggered ${isAutomatic ? "automatic" : "manual"} sync across active stores`
     );
+    if (!isAutomatic) {
+      alert(window.SiteI18n?.t("Sync completed for {count} active LIVE store(s).", { count: result.syncedStores })
+        || `Sync completed for ${result.syncedStores} active LIVE store(s).`);
+    }
   } catch (err) {
     console.error("Sync request error:", err);
+    if (!isAutomatic) {
+      alert(window.SiteI18n?.t("Sync failed:\n{error}", { error: err.message }) || `Sync failed:\n${err.message}`);
+    }
   } finally {
     if (btn) btn.disabled = false;
     if (dot) {
@@ -139,9 +162,11 @@ function mountHeaderUI(profile) {
   if (roleEl) roleEl.textContent = profile.role;
 
   applyRoleVisibility(profile.role);
-  startCountdownTimer(15);
+  if (profile.role === "ADMIN") {
+    startCountdownTimer(15);
+    document.getElementById("btnSyncNow")?.addEventListener("click", () => triggerSyncNow(false));
+  }
 
-  document.getElementById("btnSyncNow")?.addEventListener("click", () => triggerSyncNow(false));
   document.getElementById("btnLogout")?.addEventListener("click", async () => {
     if (IS_DEMO_MODE) {
       sessionStorage.removeItem("demoUser");
@@ -194,10 +219,12 @@ if (IS_DEMO_MODE) {
       });
     }
 
-    onSnapshot(doc(db, "settings", "sync_config"), (snap) => {
-      if (snap.exists() && snap.data().intervalMinutes) {
-        startCountdownTimer(Number(snap.data().intervalMinutes));
-      }
-    });
+    if (role === "ADMIN") {
+      onSnapshot(doc(db, "settings", "sync_config"), (snap) => {
+        if (snap.exists() && snap.data().intervalMinutes) {
+          startCountdownTimer(Number(snap.data().intervalMinutes));
+        }
+      });
+    }
   });
 }

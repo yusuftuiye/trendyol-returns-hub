@@ -4,6 +4,10 @@ let returnsData = [];
 let storesData = [];
 let alertsData = [];
 
+function formatDate(value, options) {
+  return window.SiteI18n?.formatDate(value, options) || new Date(value).toLocaleString();
+}
+
 const photoModal = document.getElementById("photoModal");
 const photoModalImg = document.getElementById("photoModalImg");
 const photoModalTitle = document.getElementById("photoModalTitle");
@@ -59,7 +63,7 @@ function renderDashboard() {
     .pop();
   const lastSyncEl = document.getElementById("lastSyncTime");
   if (lastSyncEl) {
-    lastSyncEl.textContent = latestStoreSync ? new Date(latestStoreSync).toLocaleTimeString() : "Just now";
+    lastSyncEl.textContent = latestStoreSync ? formatDate(latestStoreSync, { timeStyle: "short" }) : "Just now";
   }
 
   // Top returned products
@@ -103,7 +107,7 @@ function renderDashboard() {
                 <strong>Store:</strong> ${escapeHtml(r.storeName)} · <strong>Product:</strong> ${escapeHtml(r.productName)} (<code>${escapeHtml(r.barcode)}</code>)
               </div>
               <div class="return-meta-line">
-                <strong>Reason:</strong> ${escapeHtml(r.reason)} · <span>${new Date(r.createdAt).toLocaleString()}</span>
+                <strong>Reason:</strong> ${escapeHtml(r.reason)} · <span>${formatDate(r.createdAt, { dateStyle: "short", timeStyle: "short" })}</span>
               </div>
             </div>
           </div>
@@ -132,10 +136,10 @@ function renderDashboard() {
           (a) => `
           <div class="alert-card type-${escapeHtml(a.type)} ${a.isRead ? "" : "unread"}">
             <div>
-            <div><span class="pill pill-NEW">${escapeHtml(a.type)}</span> <strong>${escapeHtml(a.storeName || "")}</strong></div>
+            <div><span class="pill pill-NEW">${escapeHtml(window.SiteI18n?.t(a.type) || a.type)}</span> <strong>${escapeHtml(a.storeName || "")}</strong></div>
             <div class="return-meta-line">${escapeHtml(a.message)}</div>
             </div>
-            <span class="helper-text">${new Date(a.createdAt).toLocaleTimeString()}</span>
+            <span class="helper-text">${formatDate(a.createdAt, { timeStyle: "short" })}</span>
           </div>
         `
         )
@@ -173,6 +177,8 @@ subscribeCollection("stores", (items) => {
   storesData = items;
   renderDashboard();
 });
+
+window.addEventListener("languageChanged", renderDashboard);
 
 subscribeCollection("notifications", (items) => {
   alertsData = items;

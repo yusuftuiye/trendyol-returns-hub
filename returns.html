@@ -17,11 +17,11 @@
         <a href="index.html" class="nav-link">Dashboard</a>
         <a href="stores.html" class="nav-link">Stores</a>
         <a href="returns.html" class="nav-link active">Returns</a>
+        <a href="stock.html" class="nav-link">Stock</a>
         <a href="notifications.html" class="nav-link">
           Alerts <span id="navAlertBadge" class="badge-count">0</span>
         </a>
         <a href="users.html" class="nav-link admin-only">Users</a>
-        <a href="mock-trendyol.html" class="nav-link">Mock Trendyol</a>
       </nav>
     </div>
 
@@ -44,12 +44,11 @@
       <div>
         <h1>Returns & Claims Management</h1>
         <p class="subtitle">
-          Filter claims by store, date, and status; inspect return reasons and photos; approve or reject items.
+          Filter returns by store, date, and status; inspect photos and variants. Trendyol statuses are read-only; internal returns can be approved or rejected.
         </p>
       </div>
     </section>
 
-    <!-- Search & Filters -->
     <section class="card">
       <form id="returnsFilterForm" class="filters-grid">
         <div class="form-group">
@@ -72,6 +71,7 @@
             <option value="IN_PROGRESS">In Progress</option>
             <option value="APPROVED">Approved</option>
             <option value="REJECTED">Rejected</option>
+            <option value="CANCELLED">Cancelled</option>
           </select>
         </div>
 
@@ -90,12 +90,15 @@
             <input type="checkbox" id="filterRepeatOnly" />
             <span>Repeat Claims Only</span>
           </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="filterShowArchived" />
+            <span>Show archived</span>
+          </label>
           <button type="button" id="btnResetFilters" class="btn btn-ghost">Reset</button>
         </div>
       </form>
     </section>
 
-    <!-- Returns Table -->
     <section class="card">
       <div class="card-header">
         <h2>Return Claims (<span id="returnsCountLabel">0</span>)</h2>
@@ -122,10 +125,14 @@
           </tbody>
         </table>
       </div>
+      <nav id="returnsPagination" class="pagination-controls hidden" aria-label="Returns pages">
+        <button type="button" id="btnReturnsPrevious" class="btn btn-ghost btn-sm">Previous</button>
+        <span id="returnsPageInfo" aria-live="polite"></span>
+        <button type="button" id="btnReturnsNext" class="btn btn-ghost btn-sm">Next</button>
+      </nav>
     </section>
   </main>
 
-  <!-- Photo Preview Modal -->
   <div id="photoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
     <div class="modal-backdrop" id="photoModalBackdrop"></div>
     <div class="modal-content">
@@ -140,9 +147,9 @@
     </div>
   </div>
 
+  <script src="js/i18n.js"></script>
   <script type="module" src="js/firebase-config.js"></script>
   <script type="module" src="js/auth-guard.js"></script>
-  <script type="module" src="js/clothhub-bridge-start.js"></script>
   <script type="module" src="js/returns.js"></script>
 </body>
 </html>

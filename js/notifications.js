@@ -3,6 +3,7 @@ import { IS_DEMO_MODE, db } from "./firebase-config.js";
 import { doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 let allAlerts = [];
+let auditLogs = [];
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -49,12 +50,12 @@ function renderAlerts() {
       <div class="alert-card type-${escapeHtml(a.type)} ${a.isRead ? "" : "unread"}">
         <div>
           <div>
-            <span class="pill pill-NEW">${escapeHtml(a.type)}</span>
+            <span class="pill pill-NEW">${escapeHtml(window.SiteI18n?.t(a.type) || a.type)}</span>
             <strong>${escapeHtml(a.storeName || "System")}</strong>
             ${a.isRead ? `<span class="helper-text">(Read)</span>` : `<span class="pill pill-REPEAT">UNREAD</span>`}
           </div>
           <div class="return-meta-line">${escapeHtml(a.message)}</div>
-          <div class="helper-text">${new Date(a.createdAt).toLocaleString()}</div>
+          <div class="helper-text">${window.SiteI18n?.formatDate(a.createdAt, { dateStyle: "short", timeStyle: "short" }) || new Date(a.createdAt).toLocaleString()}</div>
         </div>
         ${!a.isRead ? `<button type="button" class="btn btn-ghost btn-sm" data-read="${escapeHtml(a.id)}">Mark Read</button>` : ""}
       </div>
@@ -79,6 +80,29 @@ function renderAlerts() {
   });
 }
 
+function renderAuditLogs() {
+  const tbody = document.getElementById("auditLogsTableBody");
+  if (!tbody) return;
+  if (!auditLogs.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No staff actions recorded yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = auditLogs
+    .map(
+      (l) => `
+      <tr>
+        <td>${window.SiteI18n?.formatDate(l.createdAt, { dateStyle: "short", timeStyle: "short" }) || new Date(l.createdAt).toLocaleString()}</td>
+        <td>${l.userName || "Operator"}</td>
+        <td><span class="role-pill">${l.role || "STAFF"}</span></td>
+        <td><code>${l.actionType}</code></td>
+        <td>${l.targetEntity || "-"}</td>
+        <td>${l.details || "-"}</td>
+      </tr>
+    `
+    )
+    .join("");
+}
+
 document.getElementById("filterAlertType")?.addEventListener("change", renderAlerts);
 document.getElementById("btnMarkAllRead")?.addEventListener("click", () => {
   if (IS_DEMO_MODE) {
@@ -92,24 +116,11 @@ subscribeCollection("notifications", (alerts) => {
 });
 
 subscribeCollection("auditLogs", (logs) => {
-  const tbody = document.getElementById("auditLogsTableBody");
-  if (!tbody) return;
-  if (!logs.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No staff actions recorded yet.</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = logs
-    .map(
-      (l) => `
-      <tr>
-        <td>${new Date(l.createdAt).toLocaleString()}</td>
-        <td>${l.userName || "Operator"}</td>
-        <td><span class="role-pill">${l.role || "STAFF"}</span></td>
-        <td><code>${l.actionType}</code></td>
-        <td>${l.targetEntity || "-"}</td>
-        <td>${l.details || "-"}</td>
-      </tr>
-    `
-    )
-    .join("");
+  auditLogs = logs;
+  renderAuditLogs();
+});
+
+window.addEventListener("languageChanged", () => {
+  renderAlerts();
+  renderAuditLogs();
 });
